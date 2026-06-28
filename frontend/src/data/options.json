@@ -1,0 +1,112 @@
+{
+    "genders": [
+        {"value": "Male", "label": "Male"},
+        {"value": "Female", "label": "Female"},
+        {"value": "Other", "label": "Other"}
+    ],
+    "id_types": [
+        {"value": "Aadhaar", "label": "Aadhaar"},
+        {"value": "PAN Card", "label": "PAN Card"},
+        {"value": "Passport", "label": "Passport"},
+        {"value": "Voter ID", "label": "Voter ID"},
+        {"value": "Driving License", "label": "Driving License"},
+        {"value": "National ID", "label": "National ID"},
+        {"value": "Tax ID", "label": "Tax ID"},
+        {"value": "Other", "label": "Other"}
+    ],
+    "education_levels": [
+        {"value": "No Formal Education", "label": "No Formal Education"},
+        {"value": "Primary School", "label": "Primary School"},
+        {"value": "Secondary School", "label": "Secondary School"},
+        {"value": "Graduate", "label": "Graduate"},
+        {"value": "Post-Graduate", "label": "Post-Graduate"}
+    ],
+    "languages": [
+        {"value": "English", "label": "English"},
+        {"value": "Hindi", "label": "Hindi"},
+        {"value": "Telugu", "label": "Telugu"},
+        {"value": "Tamil", "label": "Tamil"},
+        {"value": "Marathi", "label": "Marathi"},
+        {"value": "Kannada", "label": "Kannada"},
+        {"value": "Malayalam", "label": "Malayalam"},
+        {"value": "Gujarati", "label": "Gujarati"},
+        {"value": "Bengali", "label": "Bengali"}
+    ],
+    "buyer_types": [
+        {"value": "Retailer", "label": "Retailer"},
+        {"value": "Wholesaler", "label": "Wholesaler"},
+        {"value": "Processor", "label": "Processor"},
+        {"value": "Exporter", "label": "Exporter"},
+        {"value": "Agent / Commission Agent", "label": "Agent / Commission Agent"}
+    ],
+    "business_types": [
+        {"value": "Sole Proprietorship", "label": "Sole Proprietorship"},
+        {"value": "Partnership", "label": "Partnership"},
+        {"value": "Private Limited", "label": "Private Limited"},
+        {"value": "Public Limited", "label": "Public Limited"},
+        {"value": "Farmer Producer Organization (FPO)", "label": "Farmer Producer Organization (FPO)"}
+    ],
+    "vehicle_types": [
+        {"value": "Small Commercial Vehicle (SCV)", "label": "Small Commercial Vehicle (SCV)"},
+        {"value": "Light Commercial Vehicle (LCV)", "label": "Light Commercial Vehicle (LCV)"},
+        {"value": "Heavy Commercial Vehicle (HCV)", "label": "Heavy Commercial Vehicle (HCV)"},
+        {"value": "Tractor", "label": "Tractor"},
+        {"value": "Refrigerated Truck", "label": "Refrigerated Truck"}
+    ],
+    "roles": [
+        {"value": "farmer", "label": "Farmer", "icon": "🚜", "desc": "Vaman Farmer Command"},
+        {"value": "seller", "label": "Seller", "icon": "🏪", "desc": "Enterprise Sales Command"},
+        {"value": "buyer", "label": "Buyer", "icon": "🛍️", "desc": "Agri Marketplace Hub"},
+        {"value": "transporter", "label": "Transporter", "icon": "🚛", "desc": "Logistics & Fleets"}
+    ],
+    "farming_types": [
+        {"value": "Organic", "label": "Organic"},
+        {"value": "Chemical / Conventional", "label": "Chemical / Conventional"},
+        {"value": "Natural Farming", "label": "Natural Farming"},
+        {"value": "Chemical-Free (Declared)", "label": "Chemical-Free (Declared)"},
+        {"value": "Hydroponics / Controlled", "label": "Hydroponics / Controlled"},
+        {"value": "Integrated Farming", "label": "Integrated Farming"},
+        {"value": "Other", "label": "Other"}
+    ],
+    "transaction_modes": [
+        {"value": "SELL", "label": "Direct Sell"},
+        {"value": "BUY", "label": "Buyer Request"},
+        {"value": "RENT", "label": "Rent"},
+        {"value": "LEASE", "label": "Lease"}
+    ],
+    "price_types": [
+        {"value": "FIXED", "label": "Fixed Price"},
+        {"value": "AUCTION", "label": "Bidding / Auction"}
+    ],
+    "grades": [
+        {"value": "A", "label": "Grade A (Premium)"},
+        {"value": "B", "label": "Grade B (Standard)"},
+        {"value": "C", "label": "Grade C (Bulk)"}
+    ],
+    "units": [
+        {"value": "kg", "label": "Kilogram (kg)"},
+        {"value": "ton", "label": "Metric Ton (MT)"},
+        {"value": "quintal", "label": "Quintal"},
+        {"value": "box", "label": "Box"},
+        {"value": "crate", "label": "Crate"},
+        {"value": "piece", "label": "Piece"},
+        {"value": "bunch", "label": "Bunch"}
+    ],
+    "delivery_methods": [
+        {"value": "PICKUP", "label": "Buyer Pickup"},
+        {"value": "FARMER_DELIVERS", "label": "Farmer Delivers"},
+        {"value": "TRANSPORTER", "label": "Vaman Transport"}
+    ],
+    "order_statuses": [
+        {"value": "ALL", "label": "All Status History"},
+        {"value": "ACTIVE_ONLY", "label": "Active Orders"},
+        {"value": "AWAITING_SELLER_CONFIRMATION", "label": "Pending Confirmation"},
+        {"value": "PAID", "label": "Paid"},
+        {"value": "ACCEPTED", "label": "Accepted"},
+        {"value": "PACKED", "label": "Packed"},
+        {"value": "SHIPPED", "label": "Shipped"},
+        {"value": "DELIVERED", "label": "Delivered"},
+        {"value": "CONFIRMED", "label": "Completed (Confirmed)"},
+        {"value": "CANCELLED", "label": "Cancelled"}
+    ]
+}

@@ -1,0 +1,333 @@
+from fastapi import APIRouter, Depends, HTTPException, status, Request, Response
+from sqlalchemy.orm import Session, joinedload
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+from app.api.deps import get_db
+from app.core.security import get_password_hash, verify_password, create_access_token, create_refresh_token
+from app.models.user import User
+from app.models.refresh_token import RefreshToken
+from app.services.otp_service import otp_service
+from app.schemas.auth import SignupRequest, LoginRequest, AdminLoginRequest, Admin2FARequest
+
+router = APIRouter()
+
+# Cookie settings
+REFRESH_TOKEN_COOKIE_KEY = "refresh_token"
+REFRESH_TOKEN_EXPIRE_DAYS = 7
+
+
+def _set_refresh_cookie(response: Response, token: str) -> None:
+    """Set the refresh token as a secure HttpOnly cookie."""
+    response.set_cookie(
+        key=REFRESH_TOKEN_COOKIE_KEY,
+        value=token,
+        httponly=True,           # JS cannot read this cookie
+        secure=False,            # Set True in production (HTTPS only)
+        samesite="lax",          # Works for same-origin; for cross-origin dev use 'none' with secure=True
+        max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,  # seconds
+        path="/",                # Accessible from all paths
+    )
+
+
+def _clear_refresh_cookie(response: Response) -> None:
+    """Delete the refresh token cookie."""
+    response.delete_cookie(
+        key=REFRESH_TOKEN_COOKIE_KEY,
+        path="/",
+    )
+
+
+@router.get("/check-user")
+def check_user(
+    *,
+    db: Session = Depends(get_db),
+    username: str  # email or mobile
+) -> Any:
+    """
+    Check if a user exists by email or mobile.
+    """
+    user = db.query(User).filter(
+        (User.email == username) | (User.mobile_number == username)
+    ).first()
+    return {"exists": user is not None}
+
+
+@router.post("/signup")
+def signup(
+    *,
+    db: Session = Depends(get_db),
+    request: SignupRequest
+) -> Any:
+    """
+    Register a new user directly.
+    """
+    request.email = request.email.strip().lower()
+    request.mobile = request.mobile.strip()
+    request.username = request.username.strip()
+
+    email_exists = db.query(User).filter(User.email == request.email).first() is not None
+    mobile_exists = db.query(User).filter(User.mobile_number == request.mobile).first() is not None
+    username_exists = db.query(User).filter(User.username == request.username).first() is not None
+
+    if email_exists and mobile_exists:
+        raise HTTPException(status_code=400, detail="email_and_mobile_exist")
+    if username_exists:
+        raise HTTPException(status_code=400, detail="username_exists")
+    if email_exists:
+        raise HTTPException(status_code=400, detail="email_exists")
+    if mobile_exists:
+        raise HTTPException(status_code=400, detail="mobile_exists")
+
+    new_user = User(
+        username=request.username,
+        email=request.email,
+        mobile_number=request.mobile,
+        hashed_password=get_password_hash(request.password),
+        role=request.role or "farmer",
+        is_active=True,
+        is_phone_verified=False
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return {"message": "Registration successful. Please login to continue."}
+
+
+@router.get("/minimal-check")
+def minimal_check():
+    return {"message": "DEBUG: Minimal GET is working!"}
+    """
+    Login with mobile number and OTP.
+    Returns access_token in body; sets refresh_token as HttpOnly cookie.
+    """
+    # 0. Trim input
+    request.mobile_number = request.mobile_number.strip()
+    print(f"DEBUG: Login attempt for mobile='{request.mobile_number}'")
+
+    # 1. Find User
+    user = db.query(User).options(
+        joinedload(User.farmer_profile),
+        joinedload(User.seller_profile),
+        joinedload(User.buyer_profile)
+    ).filter(User.mobile_number == request.mobile_number).first()
+    
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="This mobile number is not registered. Please create an account to continue."
+        )
+
+    # 2. If no OTP provided, send one
+    if not request.otp:
+        return otp_service.send_otp(db, request.mobile_number, "Login")
+
+    # 3. VERIFY OTP
+    otp_service.verify_otp(db, request.mobile_number, request.otp)
+
+    # 4. Create Tokens
+    access_token = create_access_token(subject=user.id)
+    refresh_token_str = create_refresh_token(subject=user.id)
+
+    # 5. Save Refresh Token to DB
+    db_refresh = RefreshToken(
+        token=refresh_token_str,
+        user_id=user.id,
+        expires_at=datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+    )
+    db.add(db_refresh)
+    db.commit()
+
+    # 6. Profile Info
+    has_profile = False
+    farmer_id = None
+    buyer_id = None
+    
+    # Pre-calculate these while session is active
+    if user.farmer_profile:
+        has_profile = True
+        farmer_id = str(user.farmer_profile.farmer_id)
+    elif user.buyer_profile:
+        has_profile = True
+        buyer_id = str(user.buyer_profile.buyer_id)
+    elif user.seller_profile:
+        has_profile = True
+
+    # 7. Set Cookie
+    _set_refresh_cookie(response, refresh_token_str)
+
+    # 8. Return
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "has_profile": has_profile,
+        "role": user.role or "farmer",
+        "user_id": user.id,
+        "mobile_number": user.mobile_number,
+        "email": user.email,
+        "farmer_id": farmer_id,
+        "buyer_id": buyer_id
+    }
+
+
+@router.post("/admin/login")
+def admin_login(
+    *,
+    db: Session = Depends(get_db),
+    request: AdminLoginRequest
+) -> Any:
+    """
+    Step 1 of Admin Login: Validate email/password and send 2FA OTP.
+    """
+    admin = db.query(User).filter(User.email == request.email).first()
+    if not admin or admin.role not in ["admin", "superadmin"]:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials or unauthorized access"
+        )
+
+    if not verify_password(request.password, admin.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials"
+        )
+
+    # Send 2FA OTP via Email
+    return otp_service.send_otp_to_email(db, admin.email, "Admin2FA")
+
+
+@router.post("/admin/2fa")
+def admin_2fa_verify(
+    *,
+    response: Response,
+    request: Request,
+    db: Session = Depends(get_db),
+    challenge: Admin2FARequest
+) -> Any:
+    """
+    Step 2 of Admin Login: Verify 2FA and issue Admin Token.
+    """
+    admin = db.query(User).filter(User.email == challenge.email).first()
+    if not admin or admin.role not in ["admin", "superadmin"]:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    # Verify OTP
+    otp_service.verify_otp(db, challenge.email, challenge.otp, is_email=True)
+
+    # Update last login info
+    admin.last_login_ip = request.client.host
+    db.commit()
+
+    # Create Tokens
+    access_token = create_access_token(subject=admin.id)
+    refresh_token_str = create_refresh_token(subject=admin.id)
+
+    # Save Refresh Token
+    db_refresh = RefreshToken(
+        token=refresh_token_str,
+        user_id=admin.id,
+        expires_at=datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+    )
+    db.add(db_refresh)
+    db.commit()
+
+    # Set refresh cookie
+    _set_refresh_cookie(response, refresh_token_str)
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "role": admin.role,
+        "user_id": admin.id,
+        "email": admin.email
+    }
+
+
+@router.post("/refresh")
+def refresh_token(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db)
+):
+    """
+    Get a new access token using the refresh token stored in the HttpOnly cookie.
+    """
+    token = request.cookies.get(REFRESH_TOKEN_COOKIE_KEY)
+    if not token:
+        raise HTTPException(status_code=401, detail="No refresh token provided")
+
+    db_token = db.query(RefreshToken).filter(
+        RefreshToken.token == token,
+        RefreshToken.revoked == False,
+        RefreshToken.expires_at > datetime.utcnow()
+    ).first()
+
+    if not db_token:
+        _clear_refresh_cookie(response)
+        raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
+
+    # Issue new access token
+    new_access_token = create_access_token(subject=db_token.user_id)
+
+    # Also check if user has a profile based on role
+    user = db.query(User).options(
+        joinedload(User.farmer_profile),
+        joinedload(User.seller_profile),
+        joinedload(User.buyer_profile)
+    ).filter(User.id == db_token.user_id).first()
+    
+    if not user:
+        raise HTTPException(status_code=401, detail="User no longer exists")
+        
+    has_profile = False
+    farmer_id = None
+    buyer_id = None
+    
+    if user.farmer_profile:
+        has_profile = True
+        farmer_id = str(user.farmer_profile.farmer_id)
+    elif user.buyer_profile:
+        has_profile = True
+        buyer_id = str(user.buyer_profile.buyer_id)
+    elif user.seller_profile:
+        has_profile = True
+
+    return {
+        "access_token": new_access_token,
+        "token_type": "bearer",
+        "has_profile": has_profile,
+        "role": user.role or "farmer",
+        "user_id": db_token.user_id,
+        "mobile_number": user.mobile_number,
+        "email": user.email,
+        "farmer_id": farmer_id,
+        "buyer_id": buyer_id
+    }
+
+
+@router.post("/logout")
+def logout(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db)
+):
+    """
+    Logout: revoke the refresh token in DB and clear the HttpOnly cookie.
+    """
+    token = request.cookies.get(REFRESH_TOKEN_COOKIE_KEY)
+
+    if token:
+        # Revoke the token in the database
+        db_token = db.query(RefreshToken).filter(
+            RefreshToken.token == token,
+            RefreshToken.revoked == False
+        ).first()
+        if db_token:
+            db_token.revoked = True
+            db.commit()
+
+    # Always clear the cookie regardless
+    _clear_refresh_cookie(response)
+
+    return {"message": "Logged out successfully"}

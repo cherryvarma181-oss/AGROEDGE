@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-IN">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/vaman-favicon1.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#059669" />
+  
+  <!-- Preconnect to critical domains -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Preload critical fonts for fast rendering -->
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" as="style">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  
+  <!-- Preload hero background image (Largest Contentful Paint optimization) -->
+  <link rel="preload" as="image" href="/src/assets/rice-field.jpg" />
+  
+  <!-- SEO Pre-hydration defaults (Crawlers that don't run JS will see these) -->
+  <title>Vaman – India's #1 AI Agriculture Marketplace | Buy, Sell & Auction Crops</title>
+  <meta name="description" content="Vaman Crop Science is India's leading AI-powered agriculture marketplace. Buy & sell crops online, join live mandi auctions, track crop prices, and get farm credit." />
+  <meta name="keywords" content="vaman, agriculture, agro, buy crops online, sell crops online, mandi prices, crop auction, direct farm buying" />
+  <meta name="application-name" content="Vaman" />
+  <meta property="og:site_name" content="Vaman Crop Science" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://vamancropscience.com/vaman-favicon1.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="google-site-verification" content="placeholder-for-google-search-console" />
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+  <!-- Noscript Fallback with SEO keyword-rich content -->
+  <noscript>
+    <div style="padding: 20px; font-family: sans-serif;">
+      <h1>Vaman Crop Science - Agriculture Marketplace</h1>
+      <p>Vaman is India's leading AI-powered agriculture marketplace connecting farmers, buyers, sellers, and transporters for crop trading, auctions, and logistics.</p>
+      <ul>
+        <li>Buy crops online directly from farmers without middlemen.</li>
+        <li>Sell crops online via fixed price or live mandi auctions.</li>
+        <li>Track live crop prices, mandi rates, and agriculture weather forecasts.</li>
+        <li>Smart farm logistics and crop transportation services.</li>
+        <li>Agriculture credit and buy now pay later (BNPL) for farmers and buyers.</li>
+      </ul>
+      <p>Please enable JavaScript to access the full Vaman platform for smart farming and agricultural trade.</p>
+    </div>
+  </noscript>
+  
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

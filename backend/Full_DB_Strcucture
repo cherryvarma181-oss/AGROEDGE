@@ -1,0 +1,396 @@
+# Exhaustive Database Field Specification
+
+This document provides a 100% complete field list for every table in the application, precisely as defined in the Python models.
+
+---
+
+## 1. Identity & Auth
+
+### `users`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | Integer | Primary Key |
+| `username` | String | Unique, Index, Nullable |
+| `is_phone_verified` | Boolean | Default: False |
+| `mobile_number` | String | Unique, Index, Nullable |
+| `email` | String | Unique, Index, Nullable |
+| `hashed_password` | String | Nullable |
+| `role` | String | Default: "farmer" |
+| `is_active` | Boolean | Default: True |
+| `created_at` | DateTime | Server Default: now() |
+
+### `otps`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | Integer | Primary Key |
+| `mobile_number` | String | Nullable |
+| `email` | String | Nullable |
+| `otp_code` | String | Not Null |
+| `is_used` | Boolean | Default: False |
+| `created_at` | DateTime | Server Default: now() |
+| `expires_at` | DateTime | Not Null |
+
+### `refresh_tokens`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | Integer | Primary Key |
+| `token` | String | Unique, Index, Not Null |
+| `user_id` | Integer | Foreign Key (users.id) |
+| `expires_at` | DateTime | Not Null |
+| `revoked` | Boolean | Default: False |
+| `created_at` | DateTime | Server Default: now() |
+
+---
+
+## 2. Profiles (Expanded)
+
+### `farmers`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `farmer_id` | UUID | Primary Key |
+| `user_id` | Integer | Foreign Key (users.id) |
+| `first_name` | String | Not Null |
+| `middle_name` | String | Nullable |
+| `last_name` | String | Not Null |
+| `gender` | String | Not Null |
+| `mobile_number` | String | Unique, Not Null |
+| `education_level` | String | Not Null |
+| `farming_experience_years` | Integer | Not Null |
+| `preferred_language` | String | Not Null |
+| `date_of_birth` | DateTime | Nullable |
+| `country` | String | Not Null |
+| `state` | String | Not Null |
+| `district` | String | Not Null |
+| `village` | String | Not Null |
+| `pincode` | String | Nullable |
+| `latitude` | Float | Nullable |
+| `longitude` | Float | Nullable |
+| `total_landholding` | DECIMAL(10, 2) | Not Null |
+| `soil_test_history` | Boolean | Not Null |
+| `irrigation_type` | String | Not Null |
+| `farming_type` | String | Nullable |
+| `photo_url` | String | Nullable |
+| `photo_verified` | Boolean | Default: False |
+| `id_type` | String | Nullable |
+| `id_number` (encrypted) | String | Nullable |
+| `id_document_url` | String | Nullable |
+| `id_verified` | Boolean | Default: False |
+| `profile_status` | String | Default: "Pending" |
+| `kyc_tier` | String | Default: "Tier 1" |
+| `rejection_reason` | String | Nullable |
+| `face_confidence` | String | Nullable |
+| `razorpay_account_id` | String | Nullable |
+| `bank_account_number` (encrypted) | String | Nullable |
+| `ifsc_code` | String | Nullable |
+| `bank_name` | String | Nullable |
+| `bank_verified` | Boolean | Default: False |
+| `payout_enabled` | Boolean | Default: False |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+
+### `buyers`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `buyer_id` | UUID | Primary Key |
+| `user_id` | Integer | Foreign Key (users.id) |
+| `first_name` | String | Not Null |
+| `middle_name` | String | Nullable |
+| `last_name` | String | Not Null |
+| `gender` | String | Not Null |
+| `mobile_number` | String | Unique, Not Null |
+| `education_level` | String | Nullable |
+| `preferred_language` | String | Default: "English" |
+| `date_of_birth` | DateTime | Nullable |
+| `country` | String | Not Null |
+| `state` | String | Not Null |
+| `district` | String | Not Null |
+| `village` | String | Nullable |
+| `city` | String | Nullable |
+| `pincode` | String | Nullable |
+| `latitude` | Float | Nullable |
+| `longitude` | Float | Nullable |
+| `address` | Text | Nullable |
+| `photo_url` | String | Nullable |
+| `id_type` | String | Nullable |
+| `id_number` (encrypted) | String | Nullable |
+| `id_document_url` | String | Nullable |
+| `id_verified` | Boolean | Default: False |
+| `photo_verified` | Boolean | Default: False |
+| `face_confidence` | String | Nullable |
+| `profile_status` | String | Default: "Pending" |
+| `rejection_reason` | String | Nullable |
+| `buyer_type` | String | Nullable |
+| `current_day_reward` | DECIMAL(12, 2) | Default: 0.00 |
+| `last_reward_date` | DateTime | Nullable |
+| `bank_account_number` (encrypted) | String | Nullable |
+| `ifsc_code` | String | Nullable |
+| `bank_name` | String | Nullable |
+| `bank_verified` | Boolean | Default: False |
+| `payout_enabled` | Boolean | Default: True |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+
+### `sellers`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `seller_id` | UUID | Primary Key |
+| `user_id` | Integer | Foreign Key (users.id) |
+| `first_name` | String | Not Null |
+| `middle_name` | String | Nullable |
+| `last_name` | String | Not Null |
+| `gender` | String | Not Null |
+| `mobile_number` | String | Unique, Not Null |
+| `education_level` | String | Not Null |
+| `preferred_language` | String | Not Null |
+| `date_of_birth` | DateTime | Nullable |
+| `country` | String | Not Null |
+| `state` | String | Not Null |
+| `district` | String | Not Null |
+| `village` | String | Not Null |
+| `pincode` | String | Nullable |
+| `latitude` | Float | Nullable |
+| `longitude` | Float | Nullable |
+| `photo_url` | String | Nullable |
+| `photo_verified` | Boolean | Default: False |
+| `id_type` | String | Nullable |
+| `id_number` (encrypted) | String | Nullable |
+| `id_document_url` | String | Nullable |
+| `id_verified` | Boolean | Default: False |
+| `profile_status` | String | Default: "Pending" |
+| `rejection_reason` | String | Nullable |
+| `face_confidence` | String | Nullable |
+| `bank_account_number` (encrypted) | String | Nullable |
+| `ifsc_code` | String | Nullable |
+| `bank_name` | String | Nullable |
+| `bank_verified` | Boolean | Default: False |
+| `payout_enabled` | Boolean | Default: False |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+
+### `transporter_profiles`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | Integer | Primary Key |
+| `user_id` | Integer | Foreign Key (users.id) |
+| `business_name` | String | Not Null |
+| `business_type` | Enum | Not Null |
+| `first_name` | String | Not Null |
+| `middle_name` | String | Nullable |
+| `last_name` | String | Not Null |
+| `date_of_birth` | DateTime | Nullable |
+| `gender` | String | Nullable |
+| `vehicle_type` | Enum | Not Null |
+| `vehicle_number` | String | Not Null |
+| `capacity_kg` | Float | Not Null |
+| `service_radius_km` | Integer | Default: 50 |
+| `service_area` | String | Nullable |
+| `is_available` | Boolean | Default: True |
+| `current_location_lat` | Float | Nullable |
+| `current_location_lng` | Float | Nullable |
+| `village` | String | Nullable |
+| `district` | String | Nullable |
+| `state` | String | Nullable |
+| `face_photo_url` | String | Nullable |
+| `license_front_url` | String | Nullable |
+| `license_back_url` | String | Nullable |
+| `rc_book_url` | String | Nullable |
+| `vehicle_insurance_url`| String | Nullable |
+| `pollution_cert_url` | String | Nullable |
+| `permit_url` | String | Nullable |
+| `kyc_status` | Enum | Default: PENDING |
+| `rejection_reason` | String | Nullable |
+| `is_verified` | Boolean | Default: False |
+| `is_active` | Boolean | Default: True |
+| `razorpay_account_id` | String | Nullable |
+| `bank_account_number` (encrypted) | String | Nullable |
+| `ifsc_code` | String | Nullable |
+| `bank_name` | String | Nullable |
+| `bank_verified` | Boolean | Default: False |
+| `payout_enabled` | Boolean | Default: False |
+| `rating` | Float | Default: 5.0 |
+| `success_rate` | Float | Default: 100.0 |
+| `acceptance_rate` | Float | Default: 100.0 |
+| `on_time_rate` | Float | Default: 100.0 |
+| `trust_score` | Float | Default: 0.0 |
+| `total_completed_trips`| Integer | Default: 0 |
+| `is_veteran` | Boolean | Default: False |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+
+---
+
+## 3. Marketplace & Trading
+
+### `listings`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | UUID | Primary Key |
+| `seller_user_id` | Integer | Foreign Key (users.id) |
+| `seller_id` | UUID | Nullable |
+| `category_id` | UUID | Foreign Key (categories.id) |
+| `product_id` | UUID | Foreign Key (products.id) |
+| `custom_category_name` | String | Nullable |
+| `custom_sub_category_name`| String | Nullable |
+| `custom_product_name` | String | Nullable |
+| `auction_start_time` | DateTime | Nullable |
+| `auction_end_time` | DateTime | Nullable |
+| `stopped_at` | DateTime | Nullable |
+| `title` | String | Not Null |
+| `description` | Text | Nullable |
+| `transaction_mode` | String | Default: SELL |
+| `price_type` | String | Default: FIXED |
+| `base_price` | DECIMAL(12, 2) | Not Null |
+| `min_bid_increment` | DECIMAL(12, 2) | Default: 0 |
+| `quantity` | DECIMAL(12, 2) | Not Null |
+| `unit` | String | Not Null |
+| `images` | JSON | Nullable |
+| `video_url` | String | Nullable |
+| `status` | String | Default: PENDING |
+| `farming_type` | String | Nullable |
+| `is_exportable` | Boolean | Default: False |
+| `buyer_id` | Integer | Foreign Key (users.id) |
+| `sold_at` | DateTime | Nullable |
+| `state` | String | Nullable |
+| `district` | String | Nullable |
+| `pickup_name` | String | Nullable |
+| `pickup_country` | String | Default: India |
+| `pickup_state` | String | Nullable |
+| `pickup_district` | String | Nullable |
+| `pickup_village` | String | Nullable |
+| `pickup_pincode` | String | Nullable |
+| `pickup_lat` | Float | Nullable |
+| `pickup_lng` | Float | Nullable |
+| `weight_in_kg` | Float | Default: 1.0 |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+| `participation_fee_percent`| DECIMAL(5, 2) | Nullable |
+| `commission_percent` | DECIMAL(5, 2) | Nullable |
+| `winner_confirmation_timeout`| Integer | Nullable |
+| `payment_timeout` | Integer | Nullable |
+| `market_price` | DECIMAL(12, 2) | Nullable |
+| `grade` | String | Nullable |
+| `is_promoted` | Boolean | Default: False |
+| `seller_discount_percent`| DECIMAL(5, 2) | Default: 0.00 |
+| `platform_margin_percent`| DECIMAL(5, 2) | Default: 0.00 |
+| `buyer_visible_discount_percent`| DECIMAL(5, 2)| Default: 0.00 |
+| `rejection_reason` | Text | Nullable |
+
+### `orders`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | UUID | Primary Key |
+| `listing_id` | UUID | Foreign Key (listings.id) |
+| `buyer_id` | Integer | Foreign Key (users.id) |
+| `quantity` | DECIMAL(12, 2) | Not Null |
+| `unit_price` | DECIMAL(12, 2) | Not Null |
+| `total_price` | DECIMAL(12, 2) | Not Null |
+| `delivery_fee` | DECIMAL(12, 2) | Default: 0.00 |
+| `total_amount` | DECIMAL(12, 2) | Nullable |
+| `status` | String | Default: PENDING |
+| `razorpay_order_id` | String | Nullable |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+| `delivery_name` | String | Nullable |
+| `delivery_mobile` | String | Nullable |
+| `delivery_country` | String | Default: India |
+| `delivery_state` | String | Nullable |
+| `delivery_district` | String | Nullable |
+| `delivery_village` | String | Nullable |
+| `delivery_pincode` | String | Nullable |
+| `delivery_address` | String | Nullable |
+| `delivery_latitude` | DECIMAL(10, 8) | Nullable |
+| `delivery_longitude` | DECIMAL(11, 8) | Nullable |
+
+### `deliveries`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | UUID | Primary Key |
+| `order_id` | UUID | Foreign Key (orders.id) |
+| `transporter_id` | Integer | Foreign Key (transporter_profiles.id) |
+| `status` | Enum | Default: PENDING |
+| `dispatch_stage` | Enum | Default: AUTO_ASSIGN |
+| `stage_expires_at` | DateTime | Nullable |
+| `candidate_transporters`| JSON | Default: [] |
+| `excluded_transporters` | JSON | Default: [] |
+| `pickup_lat` | Float | Nullable |
+| `pickup_lng` | Float | Nullable |
+| `dropoff_lat` | Float | Nullable |
+| `dropoff_lng` | Float | Nullable |
+| `last_transporter_lat` | Float | Nullable |
+| `last_transporter_lng` | Float | Nullable |
+| `estimated_price` | Float | Nullable |
+| `winning_bid_id` | String | Nullable |
+| `delivery_proof_url` | String | Nullable |
+| `otp_at_delivery` | String | Nullable |
+| `remarks` | String | Nullable |
+| `actual_pickup_time` | DateTime | Nullable |
+| `actual_delivery_time` | DateTime | Nullable |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+
+---
+
+## 4. Wallets & Finances
+
+### `wallet_transactions`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | UUID | Primary Key |
+| `farmer_wallet_id` | UUID | Foreign Key (farmer_wallets.id) |
+| `seller_wallet_id` | UUID | Foreign Key (seller_wallets.id) |
+| `buyer_wallet_id` | UUID | Foreign Key (buyer_wallets.id) |
+| `transporter_wallet_id`| UUID | Foreign Key (transporter_wallets.id) |
+| `platform_wallet_id` | UUID | Foreign Key (platform_wallets.id) |
+| `amount` | DECIMAL(12, 2) | Not Null |
+| `type` | String | Not Null (CREDIT/DEBIT) |
+| `status` | String | Default: PENDING |
+| `order_id` | UUID | Foreign Key (orders.id) |
+| `payout_id` | String | Nullable |
+| `description` | String | Nullable |
+| `created_at` | DateTime | Server Default: now() |
+
+*(Note: There are 5 wallet tables: `farmer_wallets`, `seller_wallets`, `buyer_wallets`, `transporter_wallets`, and `platform_wallets`, all following a standard pattern of ID, Balance, and Timestamps).*
+
+---
+
+## 5. Other Utilities
+
+### `certifications`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `cert_id` | UUID | Primary Key |
+| `farmer_id` | UUID | Foreign Key (farmers.farmer_id) |
+| `seller_id` | UUID | Foreign Key (sellers.seller_id) |
+| `cert_type` | String | Not Null |
+| `cert_name` | String | Nullable |
+| `cert_number` | String | Nullable |
+| `issuer` | String | Not Null |
+| `applies_to_all_crops` | Boolean | Default: True |
+| `crop_names` | String | Nullable |
+| `issue_date` | Date | Not Null |
+| `is_non_expirable` | Boolean | Default: False |
+| `expiry_date` | Date | Nullable |
+| `file_url` | String | Not Null |
+| `status` | String | Default: PENDING |
+| `admin_notes` | Text | Nullable |
+| `reviewed_by` | Integer | Foreign Key (users.id) |
+| `reviewed_at` | DateTime | Nullable |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |
+
+### `buyer_requirements`
+| Column | Type | Constraints |
+| :--- | :--- | :--- |
+| `id` | UUID | Primary Key |
+| `buyer_id` | Integer | Foreign Key (users.id) |
+| `crop_name` | String | Not Null |
+| `quantity` | DECIMAL(12, 2) | Not Null |
+| `unit` | String | Not Null |
+| `grade` | String | Nullable |
+| `min_price` | DECIMAL(12, 2) | Nullable |
+| `max_price` | DECIMAL(12, 2) | Nullable |
+| `delivery_location` | String | Nullable |
+| `required_date` | DateTime | Nullable |
+| `status` | String | Default: PENDING |
+| `created_at` | DateTime | Server Default: now() |
+| `updated_at` | DateTime | Auto-update |

@@ -1,0 +1,57 @@
+# Node.js dependencies
+**/node_modules/
+**/dist/
+**/build/
+
+# Python virtual environment
+**/venv/
+**/env/
+**/.env
+**/.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Operating system files
+**/.DS_Store
+Thumbs.db
+
+# Databases
+*.db
+*.sqlite3
+
+# IDEs
+**/.vscode/
+**/.idea/
+
+# Backend specific upload/data
+backend/uploads/
+backend/error.log
+backend/runtime_error.log
+backend/_debug_output.txt
+backend/_schema_output.txt
+backend/_test_output.txt
+backend/result.txt
+backend/db_inspect_results.txt
+backend/users_list.txt
+backend/routes.txt
+backend/app.db
+backend/db_report.txt
+backend/error_utf8.log
+
+# Log files
+*.log
+*.txt
+
+# AI-generated analysis docs (root level)
+full_db_structure.md
+project_structure.md
+
+# Misc
+**/.gemini/
+**/knowledge/
+**/brain/
+**/task.md
+**/implementation_plan*.md
+**/walkthrough.md
